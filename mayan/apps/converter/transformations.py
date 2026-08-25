@@ -566,8 +566,10 @@ class TransformationResize(BaseTransformation):
                 ), resample=Image.NEAREST
             )
 
-        # Resize the image with best quality algorithm ANTIALIAS.
-        self.image.thumbnail(size=(width, height), resample=Image.ANTIALIAS)
+        # Resize the image with best quality algorithm LANCZOS.
+        self.image.thumbnail(
+            size=(width, height), resample=Image.Resampling.LANCZOS
+        )
 
         return self.image
 
@@ -609,8 +611,8 @@ class TransformationRotate(BaseTransformation):
             fillcolor = None
 
         return self.image.rotate(
-            angle=360 - self.degrees, resample=Image.BICUBIC, expand=True,
-            fillcolor=fillcolor
+            angle=360 - self.degrees,
+            resample=Image.Resampling.BICUBIC, expand=True, fillcolor=fillcolor
         )
 
 
@@ -708,7 +710,7 @@ class TransformationZoom(BaseTransformation):
             height = 1
 
         return self.image.resize(
-            size=(width, height), resample=Image.ANTIALIAS
+            size=(width, height), resample=Image.Resampling.LANCZOS
         )
 
 
