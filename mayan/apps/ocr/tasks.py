@@ -116,16 +116,18 @@ def task_document_version_ocr_finished(
             action_object=document_version.document, actor=user,
             target=document_version
         )
+    except OperationalError as exception:
+        logger.warning(
+            'Operational error in OCR finish for document version: %d; %s. '
+            'Retrying.', document_version_id, exception
+        )
+        raise self.retry(exc=exception)
     except Exception as exception:
         logger.error(
             'Exception in OCR finish for document version: %d; %s',
             document_version_id, exception, exc_info=True
         )
-        document_version.ocr_errors.create(result=exception)
-        raise
-    except OperationalError as exception:
-        logger.warning(
-            'Operational error in OCR finish for document version: %d; %s. '
-            'Retrying.', document_version, exception
+        document_version.error_log.create(
+            text=str(exception)
         )
-        raise self.retry(exc=exception)
+        raise
